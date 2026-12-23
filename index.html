@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19 de diciembre del 2026</title>
+
+    <link href="assets/css/dflip.min.css" rel="stylesheet" type="text/css">
+    <link href="assets/css/themify-icons.min.css" rel="stylesheet" type="text/css">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            background-color: #121212;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        .contenedor-revista {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* ==================================================
+           PERSONALIZACIÓN DE INTERFAZ (SOLO FLECHAS LATERALES)
+           ================================================== */
+        
+        .df-ui-controls {
+            display: none !important;
+        }
+
+        .df-ui-btn {
+            display: none !important;
+        }
+        
+        .df-ui-btn.df-ui-next,
+        .df-ui-btn.df-ui-prev {
+            display: flex !important;
+            pointer-events: auto !important;
+        }
+
+        /* ==================================================
+           ANIMACIÓN DEL INDICADOR DE TOQUE (MANITA)
+           ================================================== */
+        
+        #indicador-toque {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            pointer-events: none; /* Atraviesa los clics hacia la revista */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            
+            /* Empieza oculto */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+        }
+
+        /* Clase que se añade por JS para mostrar la manita */
+        #indicador-toque.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .icono-manita {
+            width: 75px;
+            height: auto;
+            animation: latido 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4));
+        }
+
+        @keyframes latido {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animación flotante de la manita -->
+    <div id="indicador-toque">
+        <img src="mano.webp" alt="Tocar pantalla" class="icono-manita">
+    </div>
+
+    <div class="contenedor-revista">
+        <div class="_df_book"
+             id="mi_revista"
+             source="19-de-diciembre-del-2026.pdf"
+             option-webgl="false"
+             option-hard="cover"
+             option-sound="true"
+             option-background-color="#121212">
+        </div>
+    </div>
+
+    <script src="assets/js/jquery.min.js"></script>
+
+    <script>
+        var dFlipLocation = "assets/";
+    </script>
+
+    <script src="assets/js/dflip.min.js"></script>
+
+    <script>
+        // ==================================================
+        // DESBLOQUEO DE AUDIO INICIAL PARA EL SONIDO DE DFLIP
+        // ==================================================
+        function desbloquearAudioInicial() {
+            const btnSonidoDFlip = document.querySelector('.df-ui-sound');
+            if (btnSonidoDFlip) {
+                btnSonidoDFlip.classList.add('df-active');
+            }
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                const ctx = new AudioCtx();
+                ctx.resume().then(() => ctx.close());
+            }
+        }
+        document.addEventListener('pointerdown', desbloquearAudioInicial, { once: true, capture: true });
+
+        // ==================================================
+        // LÓGICA DE APARICIÓN Y DESAPARICIÓN DE LA MANITA
+        // ==================================================
+        let usuarioYaToco = false;
+
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (!usuarioYaToco) {
+                    var indicador = document.getElementById('indicador-toque');
+                    if (indicador) {
+                        indicador.classList.add('visible');
+                    }
+                }
+            }, 2000);
+        });
+
+        document.addEventListener('pointerdown', function() {
+            usuarioYaToco = true;
+            var indicador = document.getElementById('indicador-toque');
+            
+            if (indicador) {
+                indicador.style.opacity = '0';
+                setTimeout(function() {
+                    indicador.remove();
+                }, 800);
+            }
+        }, { once: true });
+    </script>
+
+</body>
+</html>
